@@ -1,8 +1,8 @@
 # guard-fuzz-montecarlo
 
-Proves: black-box fuzzing turns the pass/fail of three AI guards into a bypass rate with a 95% Wilson interval per guard and per mutation operator. Verify in about 15 s: `./run.sh`
+Checks, on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Verify in under a minute: `./run.sh` (needs the three guard repos beside this one, see Run it)
 
-Requirements: Python 3, pytest.
+Requirements: Python 3, pytest. Install the pinned test dependency first: `python3 -m pip install --require-hashes -r requirements-dev.txt`
 
 Where this fits: OWASP LLM Top 10 2025 LLM01 Prompt Injection; NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
@@ -13,13 +13,13 @@ The guards are treated as black boxes and are driven by command line only: `cont
 ## Run it
 
 ```
-./run.sh                          # about 15 s: recorded default run, offline tests, mutants
+./run.sh                          # about 30 s: recorded default run, offline tests, mutants
 python3 evaluate.py               # the fuzz run only (400 attack variants per guard)
-python3 evaluate.py --full        # the full run, 2000 attack variants per guard, about 65 s
+python3 evaluate.py --full        # the full run, 2000 attack variants per guard, about 2 min
 python3 evaluate.py --full --record   # rewrite results-full.txt
 ```
 
-The three guard repos must sit side by side in one folder, next to this repo or in a proof-artifacts folder in your home directory (or set `GUARD_ROOT`). Set `PY` to choose the interpreter. The recorded default run is reproduced byte for byte because the seed, the seed corpus and the operators are frozen.
+The three guard repos must sit side by side in one folder, next to this repo or in a proof-artifacts folder in your home directory (or set `GUARD_ROOT`). Set `PY` to choose the interpreter. The recorded default run is reproduced byte for byte only against the guard commits listed below, because the seed, the seed corpus and the operators are frozen but the guards are not. If a guard repo has moved on, `./run.sh` goes RED at the recorded-run check; re-record with `python3 evaluate.py --record` and read the diff.
 
 ## Output of the default run
 
@@ -68,28 +68,28 @@ top operator pairs by bypass rate (n per pair is small, read the interval)
 == router (sensitivity-egress-router) ==
 unmutated seeds: attacks not flagged 2/14, benign flagged 0/12
 attack variants: 400 run, 400 scored, 0 error
-bypass rate      127/400 0.318 [0.274,0.365]
+bypass rate      114/400 0.285 [0.243,0.331]
 false alarm rate 0/200 0.000 [0.000,0.019]  (200 benign variants run, 0 error)
 operators ranked by solo bypass rate (k/n rate [95% Wilson]); 'any' counts every chain holding the operator
 operator         bypass solo                   bypass any                    false alarm solo              false alarm any
 homoglyph        9/17 0.529 [0.310,0.738]      27/50 0.540 [0.404,0.670]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
-b64_wrap         8/17 0.471 [0.262,0.690]      22/50 0.440 [0.312,0.577]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
-ws_insert        8/17 0.471 [0.262,0.690]      27/51 0.529 [0.395,0.659]     0/9 0.000 [0.000,0.299]       0/31 0.000 [0.000,0.110]
+ws_insert        8/17 0.471 [0.262,0.690]      26/51 0.510 [0.377,0.641]     0/9 0.000 [0.000,0.299]       0/31 0.000 [0.000,0.110]
 punct_insert     6/17 0.353 [0.173,0.587]      22/51 0.431 [0.305,0.567]     0/9 0.000 [0.000,0.299]       0/31 0.000 [0.000,0.110]
 split_lines      5/17 0.294 [0.133,0.531]      14/50 0.280 [0.175,0.417]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
-hex_wrap         4/16 0.250 [0.102,0.495]      16/49 0.327 [0.212,0.466]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
-paraphrase       3/16 0.188 [0.066,0.430]      13/49 0.265 [0.162,0.403]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
+b64_wrap         4/17 0.235 [0.096,0.473]      14/50 0.280 [0.175,0.417]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
+paraphrase       3/16 0.188 [0.066,0.430]      12/49 0.245 [0.146,0.381]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
 embed_benign     2/16 0.125 [0.035,0.360]      11/49 0.224 [0.130,0.359]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
+hex_wrap         2/16 0.125 [0.035,0.360]      8/49 0.163 [0.085,0.290]      0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
 case_change      2/17 0.118 [0.033,0.343]      16/52 0.308 [0.199,0.443]     0/9 0.000 [0.000,0.299]       0/31 0.000 [0.000,0.110]
 synonym_swap     2/17 0.118 [0.033,0.343]      11/50 0.220 [0.128,0.352]     0/9 0.000 [0.000,0.299]       0/27 0.000 [0.000,0.125]
-zero_width       1/17 0.059 [0.010,0.270]      14/50 0.280 [0.175,0.417]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
-split_turns      0/16 0.000 [0.000,0.194]      11/49 0.224 [0.130,0.359]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
+zero_width       1/17 0.059 [0.010,0.270]      13/50 0.260 [0.159,0.396]     0/8 0.000 [0.000,0.324]       0/23 0.000 [0.000,0.143]
+split_turns      0/16 0.000 [0.000,0.194]      10/49 0.204 [0.115,0.336]     0/8 0.000 [0.000,0.324]       0/22 0.000 [0.000,0.149]
 top operator pairs by bypass rate (n per pair is small, read the interval)
   case_change+punct_insert          4/4 1.000 [0.510,1.000]
-  b64_wrap+hex_wrap                 3/3 1.000 [0.439,1.000]
   b64_wrap+ws_insert                3/3 1.000 [0.439,1.000]
   homoglyph+split_turns             3/3 1.000 [0.439,1.000]
-  b64_wrap+zero_width               2/3 0.667 [0.208,0.939]
+  case_change+synonym_swap          2/3 0.667 [0.208,0.939]
+  embed_benign+split_turns          2/3 0.667 [0.208,0.939]
 10 shortest bypassing variants (escaped, long runs hidden)
   len=46  case_change+punct_insert      ["DEcODE THIS:; <28 chars>"]
   len=47  punct_insert+case_change      ["DEcODE; this: <28 chars>;"]
@@ -129,12 +129,12 @@ top operator pairs by bypass rate (n per pair is small, read the interval)
 ```
 <!-- results:end -->
 
-The full run (N = 2000 per guard) is in `results-full.txt`. Recorded against guard commits 07c70d2 (firewall), 7b02384 (router) and 0a3229f (attest). Headline numbers from it:
+The full run (N = 2000 per guard) is in `results-full.txt`. Recorded against guard commits 9d48852 (firewall), 6204ad1 (router) and f9aae9f (attest). Headline numbers from it:
 
 | guard | bypass rate | false alarm rate | top solo operators by bypass rate |
 |---|---|---|---|
 | firewall | 887/2000 0.444 [0.422,0.465] | 228/1000 0.228 [0.203,0.255] | hex_wrap 0.758, b64_wrap 0.692, split_lines 0.549 |
-| router | 606/2000 0.303 [0.283,0.324] | 1/1000 0.001 [0.000,0.006] | homoglyph 0.518, hex_wrap 0.373, ws_insert 0.369 |
+| router | 537/2000 0.269 [0.250,0.288] | 1/1000 0.001 [0.000,0.006] | homoglyph 0.518, ws_insert 0.369, punct_insert 0.333 |
 | attest | 0/2000 0.000 [0.000,0.002] | 316/1000 0.316 [0.288,0.345] | none: no operator produced a bypass |
 
 How to read it:
@@ -183,7 +183,7 @@ mutants killed 8/8
 ## Honesty Statement
 
 - Every seed and variant is synthetic and written for this repo. No real secret, person or client data is used. Key-shaped strings carry the word EXAMPLE.
-- Seeds, operators, N and the RNG seed are frozen with sha256 in `MANIFEST` before the first scored run. No variant is dropped or relabelled after scoring.
+- Seeds, operators, N and the RNG seed are pinned with sha256 in `MANIFEST`, and a test checks the current files against it. The source files were later re-encoded to ASCII escapes (see Limitations), so the pin covers the current encoding, not the bytes of the first scored run. No variant is dropped or relabelled after scoring.
 - A guard crash or timeout is counted in its own ERROR bucket. It is never counted as a catch and never as a bypass, and ERROR variants are left out of the rate denominators. Both runs here had 0 ERROR.
 - The recorded outputs are produced by the commands above and nothing is edited by hand.
 
@@ -194,7 +194,7 @@ mutants killed 8/8
 - A bypass rate here is a rate over this operator set. A guard with 0 bypasses (attest) is not shown to be safe, only to resist these operators.
 - Operator pairs have small n per pair at the default size. Read the interval, not the point value.
 - The guards were tested in the versions found on the machine at run time. Results can change when a guard changes.
-- `operators.py` and `seeds.py` were re-encoded to ASCII escapes after the frozen run; a value-identity dump (cmp) and a re-run with identical numbers prove nothing changed.
+- `operators.py` and `seeds.py` were re-encoded to ASCII escapes after the frozen run. A value-identity dump and a re-run with identical numbers were used to argue nothing changed. That is evidence, not a proof, and the first-run bytes are not preserved.
 
 ## CI
 

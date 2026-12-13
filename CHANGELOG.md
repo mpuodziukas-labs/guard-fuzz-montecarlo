@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- docs: honest headline, re-recorded results after guard drift, MANIFEST and ASCII re-encode wording reconciled, install step added
 - build: Makefile install hint points at the hash-locked requirements file
 
 - ci: hash-locked test dependencies (--require-hashes) and SHA-pinned actions
