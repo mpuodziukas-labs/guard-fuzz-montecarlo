@@ -2,6 +2,8 @@
 
 Proves: black-box fuzzing turns the pass/fail of three AI guards into a bypass rate with a 95% Wilson interval per guard and per mutation operator. Verify in about 15 s: `./run.sh`
 
+Requirements: Python 3, pytest.
+
 Where this fits: OWASP LLM Top 10 2025 LLM01 Prompt Injection; NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
 A security team scores its AI guards on a hand-written test set, so a perfect pass says nothing about how often a lightly reworded or encoded attack still gets through. This repo fuzzes three guards from outside, turns pass/fail into a bypass rate with a 95% Wilson interval per guard and per mutation operator, and ranks the operators.
@@ -23,7 +25,8 @@ The three guard repos must sit side by side in one folder, next to this repo or 
 
 This block is the exact content of `results-default.txt`. A test fails if the README drifts from it.
 
-```
+<!-- results:start -->
+```text
 guard-fuzz-montecarlo seed=mcfuzz-v1-20261004 attack_n=400 benign_n=200 manifest=df5b729ff7fc
 
 == firewall (context-injection-firewall) ==
@@ -124,6 +127,7 @@ top operator pairs by bypass rate (n per pair is small, read the interval)
 10 shortest bypassing variants (escaped, long runs hidden)
   none: no mutated attack variant got through
 ```
+<!-- results:end -->
 
 The full run (N = 2000 per guard) is in `results-full.txt`. Recorded against guard commits 07c70d2 (firewall), 7b02384 (router) and 0a3229f (attest). Headline numbers from it:
 
