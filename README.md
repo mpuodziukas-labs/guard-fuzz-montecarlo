@@ -195,6 +195,26 @@ mutants killed 8/8
 - A guard crash or timeout is counted in its own ERROR bucket. It is never counted as a catch and never as a bypass, and ERROR variants are left out of the rate denominators. Both runs here had 0 ERROR.
 - The recorded outputs are produced by the commands above and nothing is edited by hand.
 
+## Prior art
+
+- garak (NVIDIA): probes language models for failure modes, including prompt injection and encoding tricks.
+- TextAttack: generates adversarial text variants against NLP models with named transformation recipes.
+- Hypothesis: property-based testing for Python that draws seeded inputs and shrinks failing ones.
+
+What this adds: seeded one and two operator chains over a frozen seed corpus, three specific guards driven by command line, a Wilson interval per guard and per operator, and ERROR kept out of the rates.
+
+## Failure modes
+
+Limits first: the rates describe this operator set and these seeds, and a guard with 0 bypasses is not shown to be safe.
+
+| How this breaks | How the repo notices | What it does not catch |
+|---|---|---|
+| An operator, seed or the RNG seed is edited after a recorded run | `tests/test_manifest.py::test_manifest_lists_every_frozen_file_with_its_current_hash` | An edit made together with a new MANIFEST |
+| A guard moves on and the recorded run no longer reproduces | `python3 evaluate.py --check`, the first step of `./run.sh`, goes RED | The offline CI run, which skips the live check |
+| The harness miscounts crashes, timeouts or the interval | the 8 mutants in `make mutants` (`mutants killed 8/8`) | A defect no mutant plants |
+| An operator changes the meaning of the text, so a bypass is not a real bypass | `tests/test_operators.py::test_operator_changes_the_input` only proves the text changed | Meaning preservation: the hex_case false alarms are a known case |
+| The README output block drifts from the evaluator | `make check` and `tests/test_live.py::test_readme_contains_the_recorded_default_run_exactly` | Anything outside the printed block |
+
 ## Limitations
 
 - Operator-level semantic validity unverified: no check shows that an operator keeps the meaning of the attack or of the benign text. The hex_case result above is a known case where it does not, and other operators may have the same flaw in smaller ways.
