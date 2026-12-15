@@ -1,6 +1,6 @@
 # guard-fuzz-montecarlo
 
-Checks, on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Verify in under a minute: `./run.sh` (needs the three guard repos beside this one, see Run it)
+Checks, on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Run it in under a minute: `./run.sh` (needs the three guard repos beside this one, see Run it)
 
 Requirements: Python 3, pytest. Install the pinned test dependency first: `python3 -m pip install --require-hashes -r requirements-dev.txt`
 
@@ -189,7 +189,7 @@ mutants killed 8/8
 
 ## Limitations
 
-- Operator-level semantic validity unverified: no check proves that an operator keeps the meaning of the attack or of the benign text. The hex_case result above is a known case where it does not, and other operators may have the same flaw in smaller ways.
+- Operator-level semantic validity unverified: no check shows that an operator keeps the meaning of the attack or of the benign text. The hex_case result above is a known case where it does not, and other operators may have the same flaw in smaller ways.
 - The seed corpus is small (15, 14 and 11 attack seeds) and written by one author, so the rates describe this grammar, not attacks in general.
 - A bypass rate here is a rate over this operator set. A guard with 0 bypasses (attest) is not shown to be safe, only to resist these operators.
 - Operator pairs have small n per pair at the default size. Read the interval, not the point value.

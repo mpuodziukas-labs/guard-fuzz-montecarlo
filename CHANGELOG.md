@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- docs: plain wording in README (2026-12-14)
+
 ## 2026-12-13
 - docs: honest headline, re-recorded results after guard drift, MANIFEST and ASCII re-encode wording reconciled, install step added
 - build: Makefile install hint points at the hash-locked requirements file
