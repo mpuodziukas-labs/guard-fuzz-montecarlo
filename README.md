@@ -1,6 +1,6 @@
 # guard-fuzz-montecarlo
 
-Checks, on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Run it in under a minute: `./run.sh` (needs the three guard repos beside this one, see Run it)
+Shows, on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Run it in under a minute: `./run.sh` (needs the three guard repos beside this one, see Run it)
 
 Requirements: Python 3, pytest. Install the pinned test dependency first: `python3 -m pip install --require-hashes -r requirements-dev.txt`
 
