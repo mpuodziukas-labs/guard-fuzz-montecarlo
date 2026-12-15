@@ -21,6 +21,14 @@ python3 evaluate.py --full --record   # rewrite results-full.txt
 
 The three guard repos must sit side by side in one folder, next to this repo or in a proof-artifacts folder in your home directory (or set `GUARD_ROOT`). Set `PY` to choose the interpreter. The recorded default run is reproduced byte for byte only against the guard commits listed below, because the seed, the seed corpus and the operators are frozen but the guards are not. If a guard repo has moved on, `./run.sh` goes RED at the recorded-run check; re-record with `python3 evaluate.py --record` and read the diff.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Output of the default run
 
 This block is the exact content of `results-default.txt`. A test fails if the README drifts from it.

@@ -21,3 +21,6 @@ regen:
 # exit 1 if the README results block differs from what report_block.py prints
 check:
 	$(PYTHON) tools/regen_table.py --check --cmd "$(RESULTS_CMD)"
+
+.PHONY: selftest
+selftest: mutants  ## planted-bug run: every planted bug must be caught
