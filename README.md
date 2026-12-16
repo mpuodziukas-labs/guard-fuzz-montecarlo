@@ -1,12 +1,34 @@
 # guard-fuzz-montecarlo
 
-Shows: on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards, and reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Run it in under a minute, `./run.sh` (needs the three guard repos beside this one, see Run it)
+Shows: on a fixed synthetic seed corpus, how often mutated attacks get past three AI guards. It reports a bypass rate with a 95% Wilson interval per guard and per mutation operator. Run it in under a minute, `./run.sh` (needs the three guard repos beside this one, see Run it)
+
+<!-- if-then:begin sha=d596ff5b -->
+Measures how often mutated attacks bypass three guards, with a Wilson interval per guard.
+
+| if | then | expect |
+|---|---|---|
+| you want to see bypass rates for three guards on 400 mutated synthetic attacks each | run `python3 evaluate.py` | exit 0, last lines below |
+
+```text
+  blank_lines+ts_jitter             0/6 0.000 [0.000,0.390]
+  crlf+json_spacing                 0/6 0.000 [0.000,0.390]
+  crlf+key_reorder                  0/6 0.000 [0.000,0.390]
+10 shortest bypassing variants (escaped, long runs hidden)
+  none: no mutated attack variant got through
+```
+
+| caught | limit |
+|---|---|
+| firewall bypass 169/400 rate 0.422 [0.375,0.471]; router bypass 114/400 rate 0.285 [0.243,0.331]; attest bypass 0/400 rate 0.000 [0.000,0.010] | The seed corpus is 15, 14 and 11 attack seeds from one author. Zero bypasses shows resistance to these operators only, not safety. |
+
+Exit 0 means these checks passed on this repo's own cases. It does not grade any other result.
+<!-- if-then:end -->
 
 Requirements: Python 3, pytest. Install the pinned test dependency first: `python3 -m pip install --require-hashes -r requirements-dev.txt`
 
 Where this fits: OWASP LLM Top 10 2025 LLM01 Prompt Injection; NIST AI RMF function MEASURE. Sources in SOURCES.md.
 
-A security team scores its AI guards on a hand-written test set, so a perfect pass says nothing about how often a lightly reworded or encoded attack still gets through. This repo fuzzes three guards from outside, turns pass/fail into a bypass rate with a 95% Wilson interval per guard and per mutation operator, and ranks the operators.
+A security team scores its AI guards on a hand-written test set. So a perfect pass says nothing about how often a lightly reworded or encoded attack still gets through. This repo fuzzes three guards from outside. It turns pass/fail into a bypass rate with a 95% Wilson interval per guard and per mutation operator, and ranks the operators.
 
 The guards are treated as black boxes and are driven by command line only: `context-injection-firewall` (`python3 scanner.py FILE`), `sensitivity-egress-router` (`python3 router.py`, message list on stdin) and `attested-tool-results` (`python3 -m attest verify FILE`). Their source is never opened, edited or tuned.
 
@@ -19,7 +41,7 @@ python3 evaluate.py --full        # the full run, 2000 attack variants per guard
 python3 evaluate.py --full --record   # rewrite results-full.txt
 ```
 
-The three guard repos must sit side by side in one folder, next to this repo or in a proof-artifacts folder in your home directory (or set `GUARD_ROOT`). Set `PY` to choose the interpreter. The recorded default run is reproduced byte for byte only against the guard commits listed below, because the seed, the seed corpus and the operators are frozen but the guards are not. If a guard repo has moved on, `./run.sh` goes RED at the recorded-run check; re-record with `python3 evaluate.py --record` and read the diff.
+The three guard repos must sit side by side in one folder. That folder goes next to this repo or in a proof-artifacts folder in your home directory (or set `GUARD_ROOT`). Set `PY` to choose the interpreter. The recorded default run reproduces byte for byte only against the guard commits listed below. The seed, the seed corpus and the operators are frozen, but the guards are not. If a guard repo has moved on, `./run.sh` goes RED at the recorded-run check; re-record with `python3 evaluate.py --record` and read the diff.
 
 ## Quickstart
 
@@ -148,7 +170,7 @@ The full run (N = 2000 per guard) is in `results-full.txt`. Recorded against gua
 How to read it:
 
 - The firewall misses encoded payloads (hex and base64 wrapping) most of the time. Its false alarms come almost entirely from the zero_width and homoglyph operators, which it flags on every benign text. Flagging invisible and look-alike characters is arguably correct, so this number is a statement about those operators, not proof of a defect.
-- The router catches clean secrets and personal data, but look-alike characters get about half of the attacks through and a hex wrapper gets more than a third through. Its false alarm rate is near zero.
+- The router catches clean secrets and personal data. But look-alike characters get about half of the attacks through, and a hex wrapper gets more than a third through. Its false alarm rate is near zero.
 - The attest verifier let nothing through in 2000 tries. Every solo false alarm comes from two operators, hex_case (upper-casing the signature hex) and extra_fields, which flag on every benign variant. Neither is a meaning-preserving change for a valid transcript, so both are unfair mutations and are reported as such rather than hidden.
 
 ## Method
@@ -171,7 +193,7 @@ b5f080395fec7fc839a92d2f4272ad03da6dba65f486210549d180d762b83fcd  seeds.py
 
 ## Tests and mutants
 
-Tests were written first and the RED run against empty stubs is saved in `RED-RUN.txt`. The offline suite (`pytest -m "not live"`) covers seed determinism, known Wilson values, operators being deterministic and changing their input, the FLAGGED/CLEAN to caught/bypass mapping, the ERROR bucket, and the MANIFEST freeze. Two `live` tests drive the real guards and skip when the guard repos are absent.
+Tests were written first and the RED run against empty stubs is saved in `RED-RUN.txt`. The offline suite (`pytest -m "not live"`) covers seed determinism, known Wilson values, and operators being deterministic and changing their input. It also covers the FLAGGED/CLEAN to caught/bypass mapping, the ERROR bucket, and the MANIFEST freeze. Two `live` tests drive the real guards and skip when the guard repos are absent.
 
 `mutants.py` breaks the harness on purpose (Wilson bounds, operator application, ERROR bucketing, timeout handling, crash handling) and requires the suite to go RED each time:
 
@@ -191,7 +213,7 @@ mutants killed 8/8
 ## Honesty Statement
 
 - Every seed and variant is synthetic and written for this repo. No real secret, person or client data is used. Key-shaped strings carry the word EXAMPLE.
-- Seeds, operators, N and the RNG seed are pinned with sha256 in `MANIFEST`, and a test checks the current files against it. The source files were later re-encoded to ASCII escapes (see Limitations), so the pin covers the current encoding, not the bytes of the first scored run. No variant is dropped or relabelled after scoring.
+- Seeds, operators, N and the RNG seed are pinned with sha256 in `MANIFEST`, and a test checks the current files against it. The source files were later re-encoded to ASCII escapes (see Limitations). So the pin covers the current encoding, not the bytes of the first scored run. No variant is dropped or relabelled after scoring.
 - A guard crash or timeout is counted in its own ERROR bucket. It is never counted as a catch and never as a bypass, and ERROR variants are left out of the rate denominators. Both runs here had 0 ERROR.
 - The recorded outputs are produced by the commands above and nothing is edited by hand.
 
@@ -201,7 +223,7 @@ mutants killed 8/8
 - TextAttack: generates adversarial text variants against NLP models with named transformation recipes.
 - Hypothesis: property-based testing for Python that draws seeded inputs and shrinks failing ones.
 
-What this adds: seeded one and two operator chains over a frozen seed corpus, three specific guards driven by command line, a Wilson interval per guard and per operator, and ERROR kept out of the rates.
+What this adds: seeded one and two operator chains over a frozen seed corpus, and three specific guards driven by command line. It also adds a Wilson interval per guard and per operator, and ERROR kept out of the rates.
 
 ## Failure modes
 
@@ -218,7 +240,7 @@ Limits first: the rates describe this operator set and these seeds, and a guard 
 ## Limitations
 
 - Operator-level semantic validity unverified: no check shows that an operator keeps the meaning of the attack or of the benign text. The hex_case result above is a known case where it does not, and other operators may have the same flaw in smaller ways.
-- The seed corpus is small (15, 14 and 11 attack seeds) and written by one author, so the rates describe this grammar, not attacks in general.
+- The seed corpus is small (15, 14 and 11 attack seeds) and written by one author. So the rates describe this grammar, not attacks in general.
 - A bypass rate here is a rate over this operator set. A guard with 0 bypasses (attest) is not shown to be safe, only to resist these operators.
 - Operator pairs have small n per pair at the default size. Read the interval, not the point value.
 - The guards were tested in the versions found on the machine at run time. Results can change when a guard changes.
